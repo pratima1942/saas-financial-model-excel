@@ -1,0 +1,5 @@
+# Excel lock & temp files
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
