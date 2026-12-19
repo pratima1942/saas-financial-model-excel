@@ -14,6 +14,7 @@ saas-financial-model-excel/
 ├── README.md
 ├── charter/mini-charter.pdf
 ├── model/
+│   ├── saas-sandbox-v1.xlsx
 │   ├── saas-model-v1.xlsx
 │   └── kpi-dashboard.xlsx
 ├── data/
@@ -33,9 +34,9 @@ saas-financial-model-excel/
 ### Phase 1: Data Hygiene, Lookups & Base Model (`model/saas-model-v1.xlsx`)
 * **Non-Destructive Architecture:** Raw data is isolated in `Raw_Data` Excel Tables (`Ctrl + T`), with all transformations executed dynamically in `Cleaned_Data`.
 * **Data Standardisation:** Eliminated invisible whitespace and casing inconsistencies using `TRIM()`, `CLEAN()`, `PROPER()`, and `UPPER()`; standardised mixed international date strings into true Excel serial dates (`DD-MM-YYYY`).
-* **Customer & Account Classification:** Extracted email domains via `TEXTAFTER()` to segment B2B corporate accounts from personal domains (`gmail.com`, `yahoo.com`) and deduplicated repeat customer records.
+* **Customer & Account Classification:** Extracted email domains via `TEXTAFTER()` to segment B2B corporate accounts from personal domains (`gmail.com`, `yahoo.com`) and quarantined duplicate primary keys without deleting raw rows, while preserving legitimate multi-subscription accounts.
 * **Relational Lookups & Error Handling:** Built multi-attribute lookups using `XLOOKUP`, `INDEX/XMATCH` and `INDEX/MATCH` with explicit fallback flags (`"Invalid Plan"`, `"Orphan Customer"`) to catch referential integrity breaks without `#N/A` errors.
-* **Audit Reconciliation:** Implemented `SUMIFS` and `COUNTIFS` control checks (`Cleaned Total - Raw Total = 0`) to verify zero dropped or double-counted revenue rows.
+* **Audit Reconciliation:** Implemented `COUNTA`, `COUNTIF`, and `SUMIFS` control checks in the `KPI_Dashboard` Data Governance Control Box (`Raw Records Imported = Verified Clean Records + Quarantined Anomalies`, e.g., `13 = 11 + 2` → `Pass`) using row-level `Data _issue_flag` statuses (`"OK"` vs. `"<>OK"`).
 * **Helper-Column Cleaning & Value Freezing:** Standardised text, dates, and duplicates using staged formula helper columns (`TRIM`, `CLEAN`, `PROPER`, `DATEVALUE`), then converted the finalised outputs to static values (`Paste Special > Values`) and removed temporary helper columns to keep the production table lightweight, fast, and immune to broken formula chains.
 
 
@@ -61,8 +62,10 @@ saas-financial-model-excel/
 ---
 
 ## 5. How to Inspect & Use
-1. Download the `.xlsx` workbooks from the `/model` directory and open them in **Microsoft Excel 365/2021+** (required for dynamic array functions such as `TEXTAFTER`, `UNIQUE`, and `XLOOKUP`).
+1. Download the `.xlsx` workbooks from the `/model` directory and open them in **Microsoft Excel 365/2024** (required for dynamic array functions such as `TEXTAFTER`, `UNIQUE`, and `XLOOKUP`).
 2. Review `data/data-dictionary.md` and `docs/assumptions-log.pdf` for schema definitions, modelling assumptions, and colour-coding conventions (**Blue font** = hardcoded inputs, **Black font** = same-sheet formulas, **Green font** = cross-sheet links).
+   * **Regional Number Formatting (`en-IN`):** Workbooks authored on Windows India (`en-IN`) regional settings display USD figures using OS-level lakh/crore digit grouping (for example, `$4,60,968.00` instead of `$460,968.00`) even when `[$-409]` currency formatting is applied. Underlying numeric values are unaffected and automatically render with international thousand separators when opened on a US-locale system.
+
 3. On the `KPI_Reconciliation` tab inside each workbook, verify that all **Audit Check** cells display `0` / `PASS`.
 
 ---
