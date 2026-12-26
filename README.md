@@ -17,6 +17,7 @@ saas-financial-model-excel/
 │   ├── saas-sandbox-v1.xlsx
 │   ├── saas-model-v1.xlsx
 │   └── kpi-dashboard.xlsx
+│   ├── hubspot-financial-model.xlsx
 ├── data/
 │   ├── data-dictionary.md
 │   └── sources.md            (filings, URLs, dates)
